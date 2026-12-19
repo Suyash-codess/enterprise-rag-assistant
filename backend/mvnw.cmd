@@ -4,7 +4,7 @@
 @IF "%DEBUG%" == "" @ECHO OFF
 @SETLOCAL EnableExtensions EnableDelayedExpansion
 
-set "MAVEN_PROJECTBASEDIR=%~dp0"
+for %%F in ("%~dp0.") do set "MAVEN_PROJECTBASEDIR=%%~fF"
 
 if not defined JAVA_HOME (
   for %%i in (java.exe) do set "JAVACMD=%%~$PATH:i"
@@ -24,7 +24,7 @@ if not exist "%WRAPPER_JAR%" (
 )
 
 if exist "%WRAPPER_JAR%" (
-  "%JAVACMD%" -Dmaven.multiModuleProjectDirectory="%MAVEN_PROJECTBASEDIR%" -jar "%WRAPPER_JAR%" %*
+  "%JAVACMD%" -Dmaven.multiModuleProjectDirectory="%MAVEN_PROJECTBASEDIR%" -cp "%WRAPPER_JAR%" org.apache.maven.wrapper.MavenWrapperMain %*
   exit /b %ERRORLEVEL%
 ) else (
   mvn %*

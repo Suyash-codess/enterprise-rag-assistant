@@ -7,12 +7,14 @@ import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.io.File;
 
 @Configuration
+@ConditionalOnProperty(name = "app.rag.vector-store-type", havingValue = "simple", matchIfMissing = true)
 public class VectorStoreConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(VectorStoreConfig.class);

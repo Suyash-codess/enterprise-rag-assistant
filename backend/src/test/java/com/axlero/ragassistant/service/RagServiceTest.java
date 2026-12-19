@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -88,13 +87,17 @@ class RagServiceTest {
                 Map.of("source", "Axlero_Policy.txt", "chunkIndex", 0)
         );
         when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(doc));
-        when(chatClient.prompt(any(Prompt.class)).stream().content())
-                .thenReturn(Flux.just("Core hours ", "are 10 AM to 4 PM IST [S1]."));
+
+        ChatClient.ChatClientRequestSpec requestSpec = mock(ChatClient.ChatClientRequestSpec.class);
+        ChatClient.StreamResponseSpec streamSpec = mock(ChatClient.StreamResponseSpec.class);
+        when(chatClient.prompt(any(Prompt.class))).thenReturn(requestSpec);
+        when(requestSpec.stream()).thenReturn(streamSpec);
+        when(streamSpec.content()).thenReturn(Flux.just("Core hours ", "are 10 AM to 4 PM IST [S1]."));
 
         SseEmitter emitter = ragService.streamQuestion("What are core hours?");
 
         assertThat(emitter).isNotNull();
-        verify(chatClient.prompt(any(Prompt.class)).stream()).content();
+        org.mockito.Mockito.verify(streamSpec).content();
     }
 
     @Test
