@@ -92,7 +92,7 @@ export default function App() {
     } catch {
       setUploadStatus({
         type: 'error',
-        text: 'Cannot reach backend on port 8080. Start Spring Boot first.',
+        text: 'Cannot reach backend on port 8081. Start Spring Boot first.',
       });
     } finally {
       setUploading(false);
@@ -118,7 +118,7 @@ export default function App() {
     } catch {
       setUploadStatus({
         type: 'error',
-        text: 'Cannot reach backend on port 8080. Start Spring Boot first.',
+        text: 'Cannot reach backend on port 8081. Start Spring Boot first.',
       });
     } finally {
       setUploading(false);
@@ -254,7 +254,7 @@ export default function App() {
         {
           id: `${Date.now()}-err`,
           role: 'ai',
-          text: 'Unable to reach Spring Boot backend at http://localhost:8080. Please check that the server is running.',
+          text: 'Unable to reach Spring Boot backend on port 8081. Please check that the server is running.',
           citations: [],
         },
       ]);

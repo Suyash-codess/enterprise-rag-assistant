@@ -10,5 +10,5 @@ Designed and implemented as an individual solo-execution project per **Axlero SO
 - **Week 4 — Structured Outputs & ChatGPT-Style UI**: Spring AI `BeanOutputConverter` mapping LLM output directly into Java Records, real-time SSE token streaming, Swagger/OpenAPI docs, and an interactive React workspace.
 
 ## Quick Start
-1. **Backend**: `cd backend && ./mvnw.cmd spring-boot:run` (`http://localhost:8080`, Swagger UI at `/swagger-ui.html`)
+1. **Backend**: `cd backend && ./mvnw.cmd spring-boot:run` (`http://localhost:8081`, Swagger UI at `/swagger-ui.html`)
 2. **Frontend**: `cd frontend && npm install && npm run dev` (`http://localhost:5173`)

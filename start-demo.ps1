@@ -13,5 +13,5 @@ if ($Mode -eq "demo") {
 }
 
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$Root\frontend'; npm run dev"
-Write-Host "Backend: http://localhost:8080 (Swagger: http://localhost:8080/swagger-ui.html)" -ForegroundColor Green
+Write-Host "Backend: http://localhost:8081 (Swagger: http://localhost:8081/swagger-ui.html)" -ForegroundColor Green
 Write-Host "Frontend: http://localhost:5173" -ForegroundColor Green
