@@ -1,6 +1,7 @@
 package com.axlero.ragassistant.controller;
 
 import com.axlero.ragassistant.model.ChatRequest;
+import com.axlero.ragassistant.model.ChatResponse;
 import com.axlero.ragassistant.service.RagService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,5 +34,12 @@ public class ChatController {
                 "question", request.question(),
                 "answer", answer
         ));
+    }
+
+    @PostMapping("/structured")
+    @Operation(summary = "Week 4 Deliverable: Structured Java Record output mapped via BeanOutputConverter")
+    public ResponseEntity<ChatResponse> askQuestionStructured(@Valid @RequestBody ChatRequest request) {
+        logger.info("Received Structured RAG query: {}", request.question());
+        return ResponseEntity.ok(ragService.askQuestionStructured(request.question()));
     }
 }

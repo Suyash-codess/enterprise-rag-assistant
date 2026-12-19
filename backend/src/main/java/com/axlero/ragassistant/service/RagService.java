@@ -1,15 +1,21 @@
 package com.axlero.ragassistant.service;
 
+import com.axlero.ragassistant.model.ChatResponse;
+import com.axlero.ragassistant.model.Citation;
+import com.axlero.ragassistant.model.CitationIntegrity;
+import com.axlero.ragassistant.model.StructuredRagPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -51,6 +57,63 @@ public class RagService {
         return chatClient.prompt(prompt).call().content();
     }
 
+    public ChatResponse askQuestionStructured(String question) {
+        List<Document> relevantDocs = retrieveRelevantDocuments(question);
+        if (relevantDocs.isEmpty()) {
+            return ChatResponse.notFound();
+        }
+
+        List<Citation> allCitations = promptService.buildCitations(relevantDocs);
+        List<String> availableSourceIds = promptService.buildSourceIds(relevantDocs);
+
+        BeanOutputConverter<StructuredRagPayload> outputConverter =
+                new BeanOutputConverter<>(StructuredRagPayload.class);
+
+        Prompt prompt = promptService.buildStructuredPrompt(
+                question,
+                relevantDocs,
+                outputConverter.getFormat()
+        );
+
+        String rawResponse = chatClient.prompt(prompt).call().content();
+        StructuredRagPayload parsed = tryConvert(outputConverter, rawResponse);
+
+        if (parsed != null && parsed.answer() != null && !parsed.answer().isBlank()) {
+            String answer = parsed.answer().trim();
+            CitationIntegrity integrity = citationIntegrityService.validate(answer, availableSourceIds);
+            List<Citation> matchedCitations = filterCitations(
+                    allCitations,
+                    parsed.citedSourceIds(),
+                    integrity.citedSourceIds()
+            );
+            double confidence = clampConfidence(parsed.confidenceScore());
+
+            return new ChatResponse(
+                    answer,
+                    parsed.foundInContext() ? matchedCitations : List.of(),
+                    parsed.foundInContext(),
+                    confidence,
+                    integrity,
+                    Instant.now()
+            );
+        }
+
+        // Deterministic fallback if model did not return valid JSON
+        String safeAnswer = (rawResponse == null || rawResponse.isBlank()) ? NO_CONTEXT_MESSAGE : rawResponse.trim();
+        CitationIntegrity integrity = citationIntegrityService.validate(safeAnswer, availableSourceIds);
+        boolean found = !safeAnswer.toLowerCase().contains("cannot answer")
+                && !safeAnswer.toLowerCase().contains("no relevant context");
+
+        return new ChatResponse(
+                safeAnswer,
+                found ? allCitations : List.of(),
+                found,
+                found ? 0.85 : 0.0,
+                integrity,
+                Instant.now()
+        );
+    }
+
     public List<Document> retrieveRelevantDocuments(String question) {
         if (question == null || question.isBlank()) {
             throw new IllegalArgumentException("Question cannot be blank.");
@@ -64,6 +127,36 @@ public class RagService {
         List<Document> docs = vectorStore.similaritySearch(searchRequest);
         logger.info("Vector similarity search returned {} chunks for query", docs.size());
         return docs;
+    }
+
+    private StructuredRagPayload tryConvert(BeanOutputConverter<StructuredRagPayload> converter, String rawResponse) {
+        try {
+            return converter.convert(rawResponse);
+        } catch (Exception e) {
+            logger.warn("BeanOutputConverter JSON fallback triggered: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    private List<Citation> filterCitations(
+            List<Citation> allCitations,
+            List<String> modelCitedIds,
+            List<String> inlineCitedIds) {
+        List<String> preferred = (modelCitedIds != null && !modelCitedIds.isEmpty()) ? modelCitedIds : inlineCitedIds;
+        if (preferred == null || preferred.isEmpty()) {
+            return allCitations;
+        }
+        List<Citation> filtered = allCitations.stream()
+                .filter(c -> preferred.contains(c.sourceId()))
+                .toList();
+        return filtered.isEmpty() ? allCitations : filtered;
+    }
+
+    private double clampConfidence(double score) {
+        if (!Double.isFinite(score)) {
+            return 0.0;
+        }
+        return Math.max(0.0, Math.min(1.0, score));
     }
 
     protected VectorStore getVectorStore() {
