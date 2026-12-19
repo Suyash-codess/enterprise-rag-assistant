@@ -162,21 +162,21 @@ public class LocalDemoAiConfig {
     }
 
     private String extractBestMatchingSentences(String question, String context, List<String> sourceIds) {
+        Set<String> stopWords = Set.of("what", "when", "where", "which", "how", "many", "much", "does", "the", "are", "for", "and", "with", "get");
         Set<String> queryTerms = new HashSet<>();
         for (String w : question.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9\\s]", " ").split("\\s+")) {
-            if (w.length() > 2) {
+            if (w.length() > 2 && !stopWords.contains(w)) {
                 queryTerms.add(w);
             }
         }
 
-        String[] blocks = context.split("\\n\\s*---\\s*\\n");
-        List<String> scoredLines = new ArrayList<>();
-        int bestScore = -1;
-        String bestLine = null;
-        String bestTag = sourceIds.isEmpty() ? "S1" : sourceIds.get(0);
+        record ScoredSentence(String text, String tag, int score) {}
+        List<ScoredSentence> candidates = new ArrayList<>();
+        String defaultTag = sourceIds.isEmpty() ? "S1" : sourceIds.get(0);
 
+        String[] blocks = context.split("\\n\\s*---\\s*\\n");
         for (String block : blocks) {
-            String blockTag = bestTag;
+            String blockTag = defaultTag;
             Matcher m = Pattern.compile("\\[(S\\d+)\\]").matcher(block);
             if (m.find()) {
                 blockTag = m.group(1);
@@ -184,7 +184,7 @@ public class LocalDemoAiConfig {
             String body = block.replaceAll("\\[S\\d+\\]\\s*\\([^)]*\\)", "").trim();
             for (String line : body.split("(?<=[.!?])\\s+|\\n+")) {
                 String clean = line.trim();
-                if (clean.length() < 12) {
+                if (clean.length() < 15 || clean.equals(clean.toUpperCase(Locale.ROOT))) {
                     continue;
                 }
                 String lower = clean.toLowerCase(Locale.ROOT);
@@ -194,22 +194,23 @@ public class LocalDemoAiConfig {
                         score++;
                     }
                 }
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestLine = clean;
-                    bestTag = blockTag;
-                }
-                if (score > 0 && scoredLines.size() < 3) {
-                    scoredLines.add(clean + " [" + blockTag + "]");
-                }
+                candidates.add(new ScoredSentence(clean, blockTag, score));
             }
         }
 
-        if (!scoredLines.isEmpty()) {
-            return "Based on the uploaded documents: " + String.join(" ", scoredLines);
+        candidates.sort((a, b) -> Integer.compare(b.score(), a.score()));
+        List<String> topSentences = candidates.stream()
+                .filter(c -> c.score() > 0)
+                .limit(2)
+                .map(c -> c.text() + " [" + c.tag() + "]")
+                .toList();
+
+        if (!topSentences.isEmpty()) {
+            return "Based on the uploaded documents: " + String.join(" ", topSentences);
         }
-        if (bestLine != null) {
-            return "Based on the uploaded documents: " + bestLine + " [" + bestTag + "]";
+        if (!candidates.isEmpty()) {
+            ScoredSentence first = candidates.get(0);
+            return "Based on the uploaded documents: " + first.text() + " [" + first.tag() + "]";
         }
         return "I cannot answer this question based on the uploaded documents.";
     }
