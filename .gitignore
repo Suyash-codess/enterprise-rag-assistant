@@ -1,0 +1,30 @@
+# Java & Maven
+*.class
+*.log
+*.jar
+*.war
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Node & React
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# Secrets & Local Env
+.env
+.env.local
+application-local.yml
+
+# Runtime Vector Store Persistence
+vectorstore.json
+vectorstore-manifest.json
+temp_uploads/
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
