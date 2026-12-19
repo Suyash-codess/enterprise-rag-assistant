@@ -8,8 +8,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Map;
 
@@ -41,5 +43,12 @@ public class ChatController {
     public ResponseEntity<ChatResponse> askQuestionStructured(@Valid @RequestBody ChatRequest request) {
         logger.info("Received Structured RAG query: {}", request.question());
         return ResponseEntity.ok(ragService.askQuestionStructured(request.question()));
+    }
+
+    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "Week 4 Deliverable: Real-time SSE token streaming with verified citations")
+    public SseEmitter streamQuestion(@Valid @RequestBody ChatRequest request) {
+        logger.info("Received Streaming RAG query: {}", request.question());
+        return ragService.streamQuestion(request.question());
     }
 }
