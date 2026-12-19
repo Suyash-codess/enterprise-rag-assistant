@@ -1,0 +1,5 @@
+app:
+  ai:
+    mode: demo
+  rag:
+    similarity-threshold: 0.15
