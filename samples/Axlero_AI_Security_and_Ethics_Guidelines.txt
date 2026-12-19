@@ -1,0 +1,16 @@
+AXLERO SOLUTIONS INC.
+DATA SECURITY AND AI ETHICS GUIDELINES (2026)
+
+1. DATA CONFIDENTIALITY AND DOCUMENT INGESTION
+- All internal documents processed through the Enterprise RAG Assistant must remain within authorized network perimeters.
+- PII (Personally Identifiable Information) including social security numbers, credit card details, and personal medical records must be masked prior to vector embedding generation.
+- Access to the vector database and search indices is role-restricted.
+
+2. RETRIEVAL-AUGMENTED GENERATION (RAG) GUARDRAILS
+- The assistant is engineered with strict hallucination controls: the model must only answer queries using retrieved document chunks.
+- If relevant context is absent or similarity score falls below the configured threshold, the assistant must explicitly declare that it cannot answer based on available documents.
+- Every generated answer must include verified citations referencing source document names and chunk indices.
+
+3. ACCEPTABLE USE FOR AI ASSISTANTS
+- Enterprise employees may use the assistant for policy verification, technical documentation synthesis, and onboarding assistance.
+- Automated code generation must pass peer or mentor review prior to merging into production branches.

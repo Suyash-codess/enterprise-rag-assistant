@@ -1,0 +1,20 @@
+AXLERO SOLUTIONS INC.
+CORPORATE POLICY: REMOTE WORK, WORKING HOURS & LEAVE POLICY (2026)
+
+1. WORKING HOURS AND CORE COLLABORATION HOURS
+All full-time employees and interns are expected to work 40 hours per week.
+Core collaboration hours are 10:00 AM to 4:00 PM IST, Monday through Friday.
+During core hours, team members are expected to be reachable via designated communication channels within 24 hours.
+
+2. LEAVE ENTITLEMENTS
+- Annual Paid Time Off (PTO): 20 days per calendar year, accrued monthly.
+- Casual / Sick Leave: 10 days per calendar year.
+- Intern Leave Policy: Interns are permitted up to 2 excused medical leave days per month upon submission of valid documentation.
+- Mandatory Notice: Any planned PTO of 3 or more days requires at least 7 calendar days prior notice approved by the Team Lead and Project Mentor.
+
+3. UNRESPONSIVENESS AND SOLO CONTINUITY (SOP v1.1)
+- If a team member fails to respond within 48 hours, they are marked inactive.
+- Active members or a solo contributor continue execution directly on the main branch without waiting.
+
+4. EQUIPMENT AND HOME OFFICE STIPEND
+Employees working remotely are entitled to a one-time ergonomic setup allowance of $500 upon completion of their probationary period. High-speed internet is reimbursed up to $50 monthly.
